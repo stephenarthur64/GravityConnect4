@@ -15,7 +15,7 @@ void Chip::Init(Vector2 t_down, Team t_t)
 
 void Chip::Update()
 {
-	//particles.Update();
+	particles.Update();
 }
 
 void Chip::Draw()
@@ -34,7 +34,7 @@ void Chip::Draw()
 		DrawTexturePro(texture, source, dest, origin, 0.0f, YELLOW);
 	}
 
-	//particles.Draw();
+	particles.Draw();
 }
 
 void Chip::Reset(Vector2 t_down, Team t_t)
@@ -46,19 +46,22 @@ void Chip::Reset(Vector2 t_down, Team t_t)
 void Chip::SetPos(Vector2 t_pos)
 {
 	position = t_pos;
-	//particles.SetValues(position, 360, 360);
+	particles.SetValues(position, 360, 360);
 }
 
 void Chip::SetTeam(Team t_t)
 {
 	team = t_t;
-	//particles.ClearColors();
+	particles.ClearColors();
 
-	//if (team == Team::Red)
-	//	particles.AddColor(RED);
-	//else if (team == Team::Yellow)
-	//	particles.AddColor(YELLOW);
-
-
-	//particles.Spawn();
+	if (team == Team::Red)
+	{
+		particles.AddColor(RED);
+		particles.Spawn(4);
+	}
+	else if (team == Team::Yellow)
+	{
+		particles.AddColor(YELLOW);
+		particles.Spawn(4);
+	}
 }

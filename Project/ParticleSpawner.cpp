@@ -144,5 +144,8 @@ float ParticleSpawner::RandomizeDir()
 
 Color ParticleSpawner::RandomizeColor()
 {
+    if (colors.size() <= 0)
+        return WHITE;
+
     return colors[rand() % colors.size()];;
 }

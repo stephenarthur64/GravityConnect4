@@ -26,7 +26,7 @@ private:
 
     Vector2 position;
 
-    const int MAX_PARTICLES = 10;
+    static const int MAX_PARTICLES = 10;
     std::vector<Particle> particles;
 
     int angleLeeway;

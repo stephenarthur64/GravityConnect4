@@ -36,6 +36,6 @@ private:
 	static float radius;
 	Team team;
 
-	// ParticleSpawner particles;
+	ParticleSpawner particles;
 };
 

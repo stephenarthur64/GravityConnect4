@@ -24,9 +24,9 @@ private:
     bool active = false;
 
     float size;
-    const float MIN_SIZE = 0.2f;
+    static const float MIN_SIZE;
     float speed;
-    const int MIN_SPEED = 2;
+    static const int MIN_SPEED = 2;
     float dirAngle;
 
     Color color;

@@ -47,6 +47,13 @@ void Board::Init()
 
 void Board::Update()
 {
+	for (int col = 0; col < COL_MAX; col++)
+	{
+		for (int row = 0; row < ROW_MAX; row++)
+		{
+			board[col][row].Update();
+		}
+	}
 }
 
 void Board::Draw()
