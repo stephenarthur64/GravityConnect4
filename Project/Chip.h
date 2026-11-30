@@ -26,7 +26,7 @@ public:
 	static float GetRadius() { return radius; }
 
 	Team GetTeam() const { return team; }
-	void SetTeam(Team t_t);
+	void SetTeam(Team t_t, bool t_spawnParticles = true);
 
 private:
 	Texture2D texture;

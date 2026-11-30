@@ -49,19 +49,23 @@ void Chip::SetPos(Vector2 t_pos)
 	particles.SetValues(position, 360, 360);
 }
 
-void Chip::SetTeam(Team t_t)
+void Chip::SetTeam(Team t_t, bool t_spawnParticles)
 {
 	team = t_t;
+
+	if (!t_spawnParticles)
+		return;
+
 	particles.ClearColors();
 
 	if (team == Team::Red)
 	{
 		particles.AddColor(RED);
-		particles.Spawn(4);
+		particles.CircularSpawn(radius, 1);
 	}
 	else if (team == Team::Yellow)
 	{
 		particles.AddColor(YELLOW);
-		particles.Spawn(4);
+		particles.CircularSpawn(radius, 1);
 	}
 }

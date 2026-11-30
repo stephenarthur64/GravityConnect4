@@ -69,7 +69,18 @@ private:
     bool rotationOn = true;
     bool placed;
 
+    // Camera
+    void ScreenShake(float t_shake, float t_duration);
+    void UpdateShake();
     Camera2D camera;
+    bool shaking = false;
+    static const int MAX_OFFSET = 1;
+    Vector3 shakeOffset;
+    float shakeIntensity = 0.0f;
+    float shakeDuration = 0;
+    float GetRandFloat();
+    // Pre-set Shake values
+    static const int SHAKE_STRENGTH = 5.0f;
 
     std::map<Team, PlayerType> teamToType;
     std::map<Difficulties, int> diffToDepthMiniMax = {

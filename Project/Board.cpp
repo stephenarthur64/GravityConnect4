@@ -677,8 +677,8 @@ void Board::FallChips()
 					tempY += downDirection.y;
 				}
 
-				board[row][col].SetTeam(Team::None);
-				board[tempX][tempY].SetTeam(teamBuffer);
+				board[row][col].SetTeam(Team::None, false);
+				board[tempX][tempY].SetTeam(teamBuffer, false);
 			}
 		}
 	}

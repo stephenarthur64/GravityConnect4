@@ -26,7 +26,7 @@ private:
     float size;
     static const float MIN_SIZE;
     float speed;
-    static const int MIN_SPEED = 2;
+    static const int MIN_SPEED = 1;
     float dirAngle;
 
     Color color;

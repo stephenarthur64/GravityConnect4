@@ -2,6 +2,7 @@
 #include "game.h"
 #include <reasings.h>
 #include <string>
+#include <random>
 
 void Game::Init()
 {
@@ -239,6 +240,8 @@ void Game::DrawGame()
 
 void Game::UpdateGame()
 {
+    UpdateShake();
+
     if (placed)
     {
         turn++;
@@ -251,6 +254,8 @@ void Game::UpdateGame()
         {
             currentPlayer = Team::Red;
         }
+
+        ScreenShake(SHAKE_STRENGTH, 5.0f);
         placed = false;
     }
 
@@ -312,6 +317,7 @@ bool Game::RotateCamera()
         return false;
     }
 
+    ScreenShake(SHAKE_STRENGTH, 1.0f);
     cameraTimer += GetFrameTime();
     if (cameraTimer >= CAMERA_ROTATION_DUR)
     {
@@ -358,4 +364,44 @@ void Game::UpdatePostGame()
     default:
         break;
     }
+}
+
+void Game::ScreenShake(float t_shake, float t_duration)
+{
+    shakeIntensity = t_shake;
+    shakeDuration += t_duration;
+    shaking = true;
+}
+
+void Game::UpdateShake()
+{
+    if (shaking && shakeDuration > 0)
+    {
+        shakeOffset.x = MAX_OFFSET * shakeIntensity * GetRandFloat();
+        shakeOffset.y = MAX_OFFSET * shakeIntensity * GetRandFloat();
+        shakeOffset.z = MAX_OFFSET * shakeIntensity * GetRandFloat();
+
+        shakeIntensity *= 0.9f;  // Reduce intensity over time
+        shakeDuration -= GetFrameTime();
+    }
+    else
+    {
+        shaking = false;
+        shakeIntensity = 0.0f;
+        shakeDuration = 0;
+
+        shakeOffset.x = 0.0f;
+        shakeOffset.y = 0.0f;
+    }
+
+    camera.offset = { GetScreenWidth() / 2.0f + shakeOffset.x, GetScreenHeight() / 2.0f + shakeOffset.y };
+}
+
+float Game::GetRandFloat()
+{
+    static std::random_device rd;
+    static std::mt19937 gen(rd());
+    static std::uniform_real_distribution<float> dis(-1.0f, 1.0f);
+
+    return dis(gen);
 }
