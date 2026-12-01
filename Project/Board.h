@@ -38,6 +38,8 @@ public:
 	int Evaluate(Team t_team);
 	Directions currentDirection = Directions::Down;
 
+	Rectangle GetRect() const { return rect; }
+
 private:
 	Texture2D texture;
 

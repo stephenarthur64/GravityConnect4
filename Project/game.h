@@ -2,6 +2,7 @@
 #include <raygui.h>
 #include "Tree.h"
 #include <map>
+#include <thread>
 
 enum class GameStates
 {
@@ -31,22 +32,36 @@ public:
     void Update();
 
 private:
-    Difficulties difficultyMiniMax = Difficulties::Easy;
-    Difficulties difficultyMonteCarlo = Difficulties::Easy;
+
+    // AI Thread
+    std::thread aiThread;
+    void UpdateAi();
+    void AiTurn();
+    std::atomic<bool> aiFinished = false;
+    bool aiThinking = false;
+    int aiMove;
+
+    Difficulties difficultyP1 = Difficulties::Easy;
+    Difficulties difficultyP2 = Difficulties::Easy;
 
     void DrawPreGame();
     void UpdatePreGame();
     bool dropdownEditMode1 = false;
+    bool difficultyDropdownEditMode1 = false;
     bool dropdownEditMode2 = false;
+    bool difficultyDropdownEditMode2 = false;
     int player1TypeChosenInt = 0;
+    int player1DifficultyChosenInt = 0;
     int player2TypeChosenInt = 0;
+    int player2DifficultyChosenInt = 0;
+    float spacing;
     PlayerType player1TypeChosen = PlayerType::Player;
     PlayerType player2TypeChosen = PlayerType::Player;
 
     void StartGame();
     void ResetGame();
 
-    int GetAIMove();
+    int GetAIMove(bool t_player1);
 
     void DrawGame();
     void UpdateGame();
@@ -69,6 +84,10 @@ private:
     bool rotationOn = true;
     bool placed;
 
+    Rectangle buttonStartRect;
+
+    Team winner = Team::None;
+
     // Camera
     void ScreenShake(float t_shake, float t_duration);
     void UpdateShake();
@@ -81,6 +100,7 @@ private:
     float GetRandFloat();
     // Pre-set Shake values
     static const int SHAKE_STRENGTH = 5.0f;
+    static const int ROT_SHAKE_STRENGTH = 25.0f;
 
     std::map<Team, PlayerType> teamToType;
     std::map<Difficulties, int> diffToDepthMiniMax = {

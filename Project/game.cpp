@@ -12,6 +12,15 @@ void Game::Init()
     camera.offset = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
     board.Init();
     turn = 0;
+
+    spacing = GetScreenWidth() * 0.1f;
+
+    GuiLoadStyle("Resources/cyber.rgs");
+
+    Rectangle boardRect = board.GetRect();
+
+    buttonStartRect.width = boardRect.width / 7.0f;
+    buttonStartRect.height = 30.0f;
 }
 
 void Game::Draw()
@@ -46,6 +55,51 @@ void Game::Update()
     }
 }
 
+void Game::UpdateAi()
+{
+    if (teamToType[currentPlayer] == PlayerType::Player)
+        return;
+
+    if (camRotating || placed)
+        return;
+
+    // Start AI trhread
+    if (!aiThinking)
+    {
+        aiThinking = true;
+        aiFinished = false;
+
+        aiThread = std::thread(&Game::AiTurn, this);
+    }
+
+    // If done reconnect
+    if (aiFinished)
+    {
+        aiThread.join();
+
+        aiThinking = false;
+        aiFinished = false;
+
+        if (aiMove >= 0)
+        {
+            placed = board.PlaceChip(aiMove, currentPlayer);
+
+            if (placed)
+            {
+                tree.IncrementGameState(aiMove);
+            }
+        }
+    }
+}
+
+void Game::AiTurn()
+{
+    aiMove = GetAIMove(turn % 2 == 0);
+
+    // Once done the pause
+    aiFinished = true;
+}
+
 void Game::DrawPreGame()
 {
     Rectangle buttonRect;
@@ -56,64 +110,25 @@ void Game::DrawPreGame()
 
     float fontSize = GetScreenHeight() * 0.05f;
 
-    // Minimax difficulty
-    std::string difficultyTextMiniMax = "MiniMax Difficulty - " + std::to_string(static_cast<int>(difficultyMiniMax));
-    DrawText(difficultyTextMiniMax.c_str(), buttonRect.x + 35, buttonRect.y, fontSize, WHITE);
-
-    buttonRect.y += fontSize;
-    if (GuiButton(buttonRect, "Easy"))
-    {
-        difficultyMiniMax = Difficulties::Easy;
-    }
-    buttonRect.y += buttonRect.height;
-    if (GuiButton(buttonRect, "Medium"))
-    {
-        difficultyMiniMax = Difficulties::Medium;
-    }
-    buttonRect.y += buttonRect.height;
-    if (GuiButton(buttonRect, "Hard"))
-    {
-        difficultyMiniMax = Difficulties::Hard;
-    }
-
-    // Monte Carlo difficulty
-    buttonRect.y += buttonRect.height;
-    std::string difficultyTextMonteCarlo = "MonteCarlo Difficulty - " + std::to_string(static_cast<int>(difficultyMonteCarlo));
-    DrawText(difficultyTextMonteCarlo.c_str(), buttonRect.x + 5, buttonRect.y, fontSize, WHITE);
-
-    buttonRect.y += fontSize;
-    if (GuiButton(buttonRect, "Easy"))
-    {
-        difficultyMonteCarlo = Difficulties::Easy;
-    }
-    buttonRect.y += buttonRect.height;
-    if (GuiButton(buttonRect, "Medium"))
-    {
-        difficultyMonteCarlo = Difficulties::Medium;
-    }
-    buttonRect.y += buttonRect.height;
-    if (GuiButton(buttonRect, "Hard"))
-    {
-        difficultyMonteCarlo = Difficulties::Hard;
-    }
-
     // Start button
     Rectangle startRect;
-    startRect.width = (float)GetScreenWidth() / 2.0f;
-    startRect.height = GetScreenHeight() * 0.33f;
-    startRect.x = startRect.width;
+    startRect.width = GetScreenWidth() * 0.4f;
+    startRect.height = GetScreenHeight() * 0.25f;
+    startRect.x = GetScreenWidth() * 0.5f - startRect.width / 2.0f;
     startRect.y = GetScreenHeight() * 0.66f;
     if (GuiButton(startRect, "Start"))
     {
         StartGame();
     }
 
+    // Player 1 dropdown
     Rectangle dropdownRect;
     dropdownRect.width = GetScreenWidth() * 0.25f;
     dropdownRect.height = GetScreenHeight() * 0.1f;
-    dropdownRect.x = (float)GetScreenWidth() / 2.0f;
+    dropdownRect.x = (float)GetScreenWidth() / 2.0f - dropdownRect.width - spacing;
+    const float startY = GetScreenHeight() * 0.1f;
 
-    dropdownRect.y = 0;
+    dropdownRect.y = startY;
     DrawText("Red Team", dropdownRect.x, dropdownRect.y, dropdownRect.height / 2.0f, RED);
 
     dropdownRect.y += GetScreenHeight() * 0.1f;
@@ -122,8 +137,23 @@ void Game::DrawPreGame()
         dropdownEditMode1 = !dropdownEditMode1;
     }
 
-    dropdownRect.y = 0;
-    dropdownRect.x += dropdownRect.width;
+    // AI Chosen
+    Rectangle difficultyRect;
+    difficultyRect.height = dropdownRect.height;
+    difficultyRect.width = GetScreenWidth() * 0.1f;
+    difficultyRect.x = dropdownRect.x - difficultyRect.width;
+    difficultyRect.y = dropdownRect.y;
+    if (player1TypeChosenInt != 0)
+    {
+        if (GuiDropdownBox(difficultyRect, "Easy;Madium;Hard", &player1DifficultyChosenInt, difficultyDropdownEditMode1))
+        {
+            difficultyDropdownEditMode1 = !difficultyDropdownEditMode1;
+        }
+    }
+
+    // Player 2 dropdown
+    dropdownRect.y = startY;
+    dropdownRect.x += dropdownRect.width + spacing;
     DrawText("Yellow Team", dropdownRect.x, dropdownRect.y, dropdownRect.height / 2.0f, YELLOW);
 
     dropdownRect.y += GetScreenHeight() * 0.1f;
@@ -131,6 +161,18 @@ void Game::DrawPreGame()
     {
         dropdownEditMode2 = !dropdownEditMode2;
     }
+
+    // AI Chosen
+    difficultyRect.width = GetScreenWidth() * 0.1f;
+    difficultyRect.x = dropdownRect.x + difficultyRect.width + spacing * 1.5f;
+    if (player2TypeChosenInt != 0)
+    {
+        if (GuiDropdownBox(difficultyRect, "Easy;Madium;Hard", &player2DifficultyChosenInt, difficultyDropdownEditMode2))
+        {
+            difficultyDropdownEditMode2 = !difficultyDropdownEditMode2;
+        }
+    }
+
 }
 
 void Game::UpdatePreGame()
@@ -141,6 +183,9 @@ void Game::StartGame()
 {
     player1TypeChosen = static_cast<PlayerType>(player1TypeChosenInt);
     player2TypeChosen = static_cast<PlayerType>(player2TypeChosenInt);
+
+    difficultyP1 = static_cast<Difficulties>(player1DifficultyChosenInt);
+    difficultyP2 = static_cast<Difficulties>(player2DifficultyChosenInt);
 
     teamToType[Team::Red] = player1TypeChosen;
     teamToType[Team::Yellow] = player2TypeChosen;
@@ -164,17 +209,23 @@ void Game::ResetGame()
     canRotate = true;
 }
 
-int Game::GetAIMove()
+int Game::GetAIMove(bool t_player1)
 {
     int move = 1;
+    Difficulties diff;
+
+    if (t_player1)
+        diff = difficultyP1;
+    else
+        diff = difficultyP2;
 
     if (teamToType[currentPlayer] == PlayerType::MiniMax)
     {
-        move = tree.GetMiniMaxMove(diffToDepthMiniMax[difficultyMiniMax], currentPlayer);
+        move = tree.GetMiniMaxMove(diffToDepthMiniMax[diff], currentPlayer);
     }
     else if (teamToType[currentPlayer] == PlayerType::MonteCarlo)
     {
-        move = tree.GetMonteCarloMove(diffToDepthMonteCarlo[difficultyMonteCarlo]);
+        move = tree.GetMonteCarloMove(diffToDepthMonteCarlo[diff]);
     }
 
     return move;
@@ -182,22 +233,48 @@ int Game::GetAIMove()
 
 void Game::DrawGame()
 {
-    board.DrawUi();
-    switch (rotationOn)
+    std::string turnText;
+    Color turnTextColor;
+    switch (currentPlayer)
     {
-    case true:
-        DrawText("Rotating: On", 10, GetScreenHeight() - 30, 30, GREEN);
+    case Team::Red:
+        turnText = "Turn Red";
+        turnTextColor = RED;
         break;
-    case false:
-        DrawText("Rotating: Off", 10, GetScreenHeight() - 30, 30, RED);
+    case Team::Yellow:
+        turnText = "Turn Yellow";
+        turnTextColor = YELLOW;
         break;
     default:
         break;
     }
 
+    float textWidth = MeasureText(turnText.c_str(), 20);
+    DrawText(turnText.c_str(), GetScreenWidth() * 0.5f - textWidth * 0.5f, 20, 20, turnTextColor);
+
+    // board.DrawUi();
+    //switch (rotationOn)
+    //{
+    //case true:
+    //    DrawText("Rotating: On", 10, GetScreenHeight() - 30, 30, GREEN);
+    //    break;
+    //case false:
+    //    DrawText("Rotating: Off", 10, GetScreenHeight() - 30, 30, RED);
+    //    break;
+    //default:
+    //    break;
+    //}
+
+    buttonStartRect.y = board.GetRect().y - buttonStartRect.height;
+    buttonStartRect.x = board.GetRect().x;
     int buttonStart = 0;
     if (board.GetDirection() == Directions::Left || board.GetDirection() == Directions::Right)
+    {
+        buttonStartRect.x = board.GetRect().x - buttonStartRect.width * 0.5f;
+        buttonStartRect.y = board.GetRect().y - buttonStartRect.height * 1.62f;
         buttonStart = 1;
+    }
+
 
     // Placing past this point
     if (!camRotating)
@@ -206,7 +283,9 @@ void Game::DrawGame()
         {
             for (int i = buttonStart; i < 7; i++)
             {
-                if (GuiButton({ 80.0f + (90.0f * i), 30.0f, 60.0f, 30.0f }, "Drop"))
+                Rectangle buttonRect = buttonStartRect;
+                buttonRect.x = buttonStartRect.x + (buttonStartRect.width * i);
+                if (GuiButton(buttonRect, "Drop"))
                 {
                     placed = board.PlaceChip(i, currentPlayer);
 
@@ -219,15 +298,11 @@ void Game::DrawGame()
         }
         else
         {
-            int chosen = GetAIMove();
+            UpdateAi();
 
-            if (chosen >= 0)
-            {
-                placed = board.PlaceChip(chosen, currentPlayer);
-
-                if (placed)
-                    tree.IncrementGameState(chosen);
-            }
+            std::string aiText = "AI Thinking...";
+            float aiTextWidth = MeasureText(aiText.c_str(), 20);
+            DrawText(aiText.c_str(), GetScreenWidth() * 0.5f - aiTextWidth * 0.5f, GetScreenHeight() * 0.1f, 20, WHITE);
         }
     }
 
@@ -272,34 +347,17 @@ void Game::UpdateGame()
         board.Rotate();
     }
 
-    if (IsKeyReleased(KEY_Q))
-    {
-        rotationOn = !rotationOn;
-        board.ToggleRotating();
-    }
+    //if (IsKeyReleased(KEY_Q))
+    //{
+    //    rotationOn = !rotationOn;
+    //    board.ToggleRotating();
+    //}
 
     board.Update();
-    Team winner = board.WholeBoardCheck();
+    winner = board.WholeBoardCheck();
 
-    switch (winner)
-    {
-    case Team::None:
-        break;
-    case Team::Red:
+    if (winner != Team::None)
         currentState = GameStates::PostGame;
-        DrawText("Player Red wins!", (GetScreenWidth() / 2.0f) - 50.0f, GetScreenHeight() - 50, 30.0f, RED);
-        break;
-    case Team::Yellow:
-        currentState = GameStates::PostGame;
-        DrawText("Player Yellow wins!", (GetScreenWidth() / 2.0f) - 50.0f, GetScreenHeight() - 50, 30.0f, YELLOW);
-        break;
-    case Team::Draw:
-        currentState = GameStates::PostGame;
-        DrawText("It's a Draw!", (GetScreenWidth() / 2.0f) - 50.0f, GetScreenHeight() - 50, 30.0f, BLUE);
-        break;
-    default:
-        break;
-    }
 }
 
 void Game::StartCameraRotation()
@@ -317,7 +375,7 @@ bool Game::RotateCamera()
         return false;
     }
 
-    ScreenShake(SHAKE_STRENGTH, 1.0f);
+    ScreenShake(ROT_SHAKE_STRENGTH, 1.0f);
     cameraTimer += GetFrameTime();
     if (cameraTimer >= CAMERA_ROTATION_DUR)
     {
@@ -335,16 +393,56 @@ void Game::DrawPostGame()
 {
     BeginMode2D(camera);
 
+    board.Update();
     board.Draw();
 
     EndMode2D();
 
-    if (GuiButton({ 200.0f, GetScreenHeight() - 50.0f, 60.0f, 30.0f }, "Replay"))
+    Rectangle endPanel;
+    endPanel.width = GetScreenWidth() * 0.5f;
+    endPanel.height = GetScreenHeight() * 0.1f;
+    endPanel.x = GetScreenWidth() * 0.5f - endPanel.width * 0.5f;
+    endPanel.y = GetScreenHeight() * 0.1f - endPanel.height * 0.5f;
+
+    DrawRectangleRounded(endPanel, 0.2f, 5, DARKBLUE);
+    DrawRectangleRoundedLinesEx(endPanel, 0.2f, 5, 5, BLUE);
+    std::string winText;
+    Color winColor;
+    // Opposites
+    if (winner == Team::Red)
+    {
+        winText = "Red Team Wins!";
+        winColor = RED;
+    }
+    else if (winner == Team::Yellow)
+    {
+        winText = "Yellow Team Wins!";
+        winColor = YELLOW;
+    }
+    else
+    {
+        winText = "It's A Draw!";
+        winColor = BLACK;
+    }
+
+    float textWidth = MeasureText(winText.c_str(), 30);
+    DrawText(winText.c_str(), GetScreenWidth() * 0.5f - textWidth * 0.5f, GetScreenHeight() * 0.1f - 30.0f * 0.5f, 30, winColor);
+
+    // Return menu buttons
+    Rectangle menuRect;
+    menuRect.width = 100.0f;
+    menuRect.height = 30.0f;
+    menuRect.x = GetScreenWidth() * 0.5f - menuRect.width * 0.5f;
+    menuRect.y = GetScreenHeight() - menuRect.height * 3;
+
+    if (GuiButton(menuRect, "Replay"))
     {
         ResetGame();
         StartGame();
     }
-    if (GuiButton({ 300.0f, GetScreenHeight() - 50.0f, 100.0f, 30.0f }, "Main Menu"))
+
+    menuRect.y = GetScreenHeight() - menuRect.height * 2.0f;
+    if (GuiButton(menuRect, "Main Menu"))
     {
         ResetGame();
         currentState = GameStates::PreGame;
@@ -353,17 +451,7 @@ void Game::DrawPostGame()
 
 void Game::UpdatePostGame()
 {
-    switch (currentPlayer)
-    {
-    case Team::Red:
-        DrawText("Turn Red", GetScreenWidth() - 140.0f, 20, 20, RED);
-        break;
-    case Team::Yellow:
-        DrawText("Turn Yellow", GetScreenWidth() - 140.0f, 20, 20, YELLOW);
-        break;
-    default:
-        break;
-    }
+    
 }
 
 void Game::ScreenShake(float t_shake, float t_duration)

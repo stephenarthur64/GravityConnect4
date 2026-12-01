@@ -15,10 +15,10 @@ void Board::Init()
 	float scaleY = GetScreenHeight() * 0.6f / texture.height;
 	float scale = std::min(scaleX, scaleY);
 
-	rect.x = GetScreenWidth() * 0.2f;
-	rect.y = GetScreenHeight() * 0.2f;
 	rect.width = texture.width * scale;
 	rect.height = texture.height * scale;
+	rect.x = GetScreenWidth() * 0.5f - rect.width * 0.5f;
+	rect.y = GetScreenHeight() * 0.5f - rect.height * 0.5f;
 
 	const Vector2 FIRST_HOLE_POS = { 4.5f, 5.5f };
 	const float HOLE_SPACING = 7.0f;
