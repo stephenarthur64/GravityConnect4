@@ -173,7 +173,7 @@ int Game::GetAIMove()
     }
     else if (teamToType[currentPlayer] == PlayerType::MonteCarlo)
     {
-        move = tree.GetMonteCarloMove(diffToDepthMonteCarlo[difficultyMonteCarlo]);
+        move = tree.GetMonteCarloMove(diffToDepthMonteCarlo[difficultyMonteCarlo], diffToDepthMiniMax[difficultyMiniMax]);
     }
 
     return move;

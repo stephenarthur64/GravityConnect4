@@ -128,19 +128,19 @@ int Tree::MiniMax(std::shared_ptr<Node> t_node, int t_depth, bool t_max, Team t_
 	}
 }
 
-int Tree::GetMonteCarloMove(int t_depth)
+int Tree::GetMonteCarloMove(int t_cycles, int t_depth)
 {
 	int move = 0;
 
 	int currentDepth = 0;
 
-	while (currentDepth < t_depth)
+	while (currentDepth < t_cycles)
 	{
 		currentNode->CalculateAllUTC();
 		currentNode->SortChildrenByUCT();
 
 		currentNode->visit();
-		currentNode->GetFirstChild()->ProcessNodeMonteCarlo();
+		currentNode->GetFirstChild()->ProcessNodeMonteCarlo(t_depth);
 
 		currentDepth++;
 	}
