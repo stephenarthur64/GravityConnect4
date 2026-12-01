@@ -124,21 +124,27 @@ void Node::SortChildrenByUCT()
 		});
 }
 
-void Node::ProcessNodeMonteCarlo()
+void Node::ProcessNodeMonteCarlo(int t_depth)
 {
-	int simulationResult = SimulationMonteCarlo(rootTeam); // 0 for loss / draw, 1 for win
+	int simulationResult = SimulationMonteCarlo(rootTeam, t_depth - 1); // 0 for loss / draw, 1 for win
 	visits++;
 	wins += simulationResult;
 }
 
-int Node::SimulationMonteCarlo(Team t_originalTeam)
+int Node::SimulationMonteCarlo(Team t_originalTeam, int t_depth)
 {
 	int result = 0;
 	int nextMove = 0;
 	bool childMade = false;
 	int allMoves = 0;
 
+	if (t_depth <= 0)
+	{
+		return 0;
+	}
+
 	visits++;
+
 
 	Team winState = board.WholeBoardCheck();
 
@@ -166,13 +172,13 @@ int Node::SimulationMonteCarlo(Team t_originalTeam)
 			
 			if (nextChild != nullptr) // if child node already exists
 			{
-				result = nextChild->SimulationMonteCarlo(t_originalTeam);
+				result = nextChild->SimulationMonteCarlo(t_originalTeam, t_depth - 1);
 				childMade = true;
 			}
 			else if (possibleMoves[nextMove] == 1)
 			{
 				childMade = AddChild(nextMove);
-				result = children.back()->SimulationMonteCarlo(t_originalTeam);
+				result = children.back()->SimulationMonteCarlo(t_originalTeam, t_depth - 1);
 			}
 		}
 	}

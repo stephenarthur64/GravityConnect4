@@ -29,8 +29,8 @@ public:
 	void CalculateUTC();
 	void CalculateAllUTC();
 	void SortChildrenByUCT();
-	void ProcessNodeMonteCarlo();
-	int SimulationMonteCarlo(Team t_originalTeam);
+	void ProcessNodeMonteCarlo(int t_depth);
+	int SimulationMonteCarlo(Team t_originalTeam, int t_depth);
 	void FindAllPossibleMoves();
 	void visit() { visits++; if (children.size() == 0) { GenerateChildren(); } }
 
