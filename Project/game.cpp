@@ -317,7 +317,7 @@ bool Game::RotateCamera()
         return false;
     }
 
-    ScreenShake(SHAKE_STRENGTH, 1.0f);
+    ScreenShake(25, 1.0f);
     cameraTimer += GetFrameTime();
     if (cameraTimer >= CAMERA_ROTATION_DUR)
     {
