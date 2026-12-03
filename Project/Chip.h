@@ -29,7 +29,7 @@ public:
 	/// Sets the curret radius of all chips
 
 	/// @param t_r The new radius for chips
-	static void SetRadius(float t_r) { radis = t_r; }
+	static void SetRadius(float t_r) { radius = t_r; }
 	/// Gets the radius for all chips
 
 	/// @return The value for the radius
@@ -54,7 +54,7 @@ private:
 	/// The team for this chip
 	Team team;
 
-	/// CHECK THIS ONE ---------------
+	/// An instance of a particle spawner
 	ParticleSpawner particles;
 };
 

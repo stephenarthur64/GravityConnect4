@@ -39,9 +39,9 @@ private:
     std::thread aiThread;
     void UpdateAi();
     void AiTurn();
-    /// CHECK THIS ONE ------------
+    /// Is the AI done thinking
     std::atomic<bool> aiFinished = false;
-    /// CHECK THIS ONE ------------
+    /// Is the AI currently thinking about their move
     bool aiThinking = false;
     /// The move the AI has just made
     int aiMove;
@@ -53,13 +53,13 @@ private:
 
     void DrawPreGame();
     void UpdatePreGame();
-    /// CHECK THIS ONE ----------------
+    /// Is the player 1 dropdown currently open
     bool dropdownEditMode1 = false;
-    /// CHECK THIS ONE ----------------
+    /// Is the player 1 difficulty dropdown currently open
     bool difficultyDropdownEditMode1 = false;
-    /// CHECK THIS ONE ----------------
+    /// Is the player 2 dropdown currently open
     bool dropdownEditMode2 = false;
-    /// CHECK THIS ONE ----------------
+    /// Is the player 2 difficulty dropdown currently open
     bool difficultyDropdownEditMode2 = false;
     /// The player type chosen for Player 1
     int player1TypeChosenInt = 0;
@@ -69,7 +69,7 @@ private:
     int player2TypeChosenInt = 0;
     /// The difficulty chosen for Player 2
     int player2DifficultyChosenInt = 0;
-    /// CHECK THIS ONE ----------------
+    /// The spacing between elements
     float spacing;
     /// Player 1's player type int converted to a PlayerType enum
     PlayerType player1TypeChosen = PlayerType::Player;
@@ -88,13 +88,13 @@ private:
     bool RotateCamera();
     /// The timer for the camera's rotation
     float cameraTimer = 0.0f;
-    /// CHECK THIS ONE --------------------------
+    /// The cameras starting rotation before a rotation is called
     float cameraStartRot = 0.0f;
     /// The duration of the camera rotation
     const float CAMERA_ROTATION_DUR = 0.5f;
-    /// CHECK THIS ONE --------------------------
+    /// Is the camera allowed to rotate
     bool canRotate = false;
-    /// CHECK THIS ONE --------------------------
+    /// Is the camera currently rotating to a new angle
     bool camRotating;
 
     void DrawPostGame();
@@ -113,7 +113,7 @@ private:
     /// If a chip has been placed this turn
     bool placed;
 
-    /// CHECK THIS ONE --------------------------
+    /// The Rectangle for the first drop chip button
     Rectangle buttonStartRect;
 
     /// The team that one
@@ -124,21 +124,21 @@ private:
     void UpdateShake();
     /// The game camera
     Camera2D camera;
-    /// CHECK THIS ONE --------------------------
+    /// Is the camera currently shaking
     bool shaking = false;
-    /// CHECK THIS ONE --------------------------
+    /// The max offset the camera can have while shaking
     static const int MAX_OFFSET = 1;
-    /// CHECK THIS ONE --------------------------
+    /// The current camera offset
     Vector3 shakeOffset;
-    /// CHECK THIS ONE --------------------------
+    /// How much the camera shakes
     float shakeIntensity = 0.0f;
-    /// CHECK THIS ONE --------------------------
-    float shakeDuration = 0
+    /// The duration of the shake
+    float shakeDuration = 0;
     float GetRandFloat();
     // Pre-set Shake values
-    /// CHECK THIS ONE --------------------------
+    /// Shake strength for dropping a chip
     static const int SHAKE_STRENGTH = 5.0f;
-    /// CHECK THIS ONE --------------------------
+    /// Shake strength while the board is rotating
     static const int ROT_SHAKE_STRENGTH = 25.0f;
 
     /// The map to assign what player type each team is set to

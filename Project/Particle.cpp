@@ -7,6 +7,7 @@ Particle::Particle(Vector2 t_pos, float t_size, float t_speed, float t_dirAngle,
 	active = true;
 }
 
+/// Controls how the particle moves and when it shouldn't be active anymore
 void Particle::Move()
 {
 	// 0 is Right, adding to 0 will make it go anti-clockwise

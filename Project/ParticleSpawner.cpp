@@ -1,5 +1,6 @@
 #include "ParticleSpawner.h"
 
+/// Set the values of this particle spawner
 void ParticleSpawner::SetValues(Vector2 t_pos, int t_angleLeeway, float t_dirAngle)
 {
     position = t_pos;
@@ -7,11 +8,14 @@ void ParticleSpawner::SetValues(Vector2 t_pos, int t_angleLeeway, float t_dirAng
     dirAngle = t_dirAngle;
 }
 
+
+/// Add a color to the possible colors that could be used for a particle
 void ParticleSpawner::AddColor(Color t_color)
 {
     colors.push_back(t_color);
 }
 
+/// Spawn the MAX_PARTICLE amount, each with random speed, size, direction and color
 void ParticleSpawner::Spawn()
 {
     for (int i = 0; i < MAX_PARTICLES; i++)
@@ -27,6 +31,9 @@ void ParticleSpawner::Spawn()
     active = true;
 }
 
+/// Spawn particles at the position of this object, each with random speed, size, direction and color
+
+/// @param t_amount The amount of times spawn would be called
 void ParticleSpawner::Spawn(int t_amount)
 {
     for (int iteration = 0; iteration < t_amount; iteration++)
@@ -44,6 +51,10 @@ void ParticleSpawner::Spawn(int t_amount)
     active = true;
 }
 
+/// Spawn particles on the edge of a circle centered at the position with t_radius radius, each with random speed, size, direction and color
+
+/// @param t_amount The amount of times spawn would be called
+/// @param t_radius The radius of the circle being used for the edge spawn position
 void ParticleSpawner::CircularSpawn(int t_amount, float t_radius)
 {
     for (int iteration = 0; iteration < t_amount; iteration++)
@@ -63,6 +74,7 @@ void ParticleSpawner::CircularSpawn(int t_amount, float t_radius)
     active = true;
 }
 
+/// Check if any particles are still active
 bool ParticleSpawner::CheckIfParticalsActive()
 {
     for (Particle& p : particles)
@@ -77,6 +89,7 @@ bool ParticleSpawner::CheckIfParticalsActive()
     return true;
 }
 
+/// Update all active particles
 void ParticleSpawner::Update()
 {
     if (CheckIfParticalsActive())
@@ -101,6 +114,7 @@ void ParticleSpawner::Update()
     }
 }
 
+/// Draw all active particles
 void ParticleSpawner::Draw()
 {
     for (Particle& p : particles)
@@ -112,6 +126,7 @@ void ParticleSpawner::Draw()
     }
 }
 
+/// Get a position along the circumference of a circle
 Vector2 ParticleSpawner::PosOnCircle(float t_angle, float t_radius)
 {
     Vector2 randPos = { 0.0f, 0.0f };
@@ -125,6 +140,7 @@ Vector2 ParticleSpawner::PosOnCircle(float t_angle, float t_radius)
     return randPos;
 }
 
+/// Get a random direction within the angleLeeway restriction
 float ParticleSpawner::RandomizeDir()
 {
     // Randomize direction
@@ -142,6 +158,7 @@ float ParticleSpawner::RandomizeDir()
     return result;
 }
 
+/// Get a random color from the possible colors
 Color ParticleSpawner::RandomizeColor()
 {
     if (colors.size() <= 0)

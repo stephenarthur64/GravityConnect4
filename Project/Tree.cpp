@@ -125,17 +125,17 @@ int Tree::MiniMax(std::shared_ptr<Node> t_node, int t_depth, bool t_max, int t_a
 		t_node->GenerateChildren();
 	}
 
-	const std::vector<std::shared_ptr<Node>>&  t_children =node->GetChildren();
+	const std::vector<std::shared_ptr<Node>>&  t_children = t_node->GetChildren();
 
 	// No valid moves
-	if (children.empty())
+	if (t_children.empty())
 		return 0;
 
 	if (t_max)
 	{
 		int bestScore = -9999999;
 
-		for (const std::shared_ptr<Node>& child : children)
+		for (const std::shared_ptr<Node>& child : t_children)
 		{
 			int score = MiniMax(child, t_depth - 1, false, t_alpha, t_beta, t_team);
 
@@ -153,7 +153,7 @@ int Tree::MiniMax(std::shared_ptr<Node> t_node, int t_depth, bool t_max, int t_a
 	{
 		int worstScore = 9999999;
 
-		for (const std::shared_ptr<Node>& child : children)
+		for (const std::shared_ptr<Node>& child : t_children)
 		{
 			int score = MiniMax(child, t_depth - 1, true, t_alpha, t_beta, t_team);
 

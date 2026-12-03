@@ -11,8 +11,6 @@ void Board::Init()
 {
 	texture = LoadTexture("Resources/Board.png");
 
-	directionIndicator = { GetScreenWidth() / 2.0f, GetScreenHeight() - 20.0f };
-
 	float scaleX = GetScreenWidth() * 0.52f / texture.width;
 	float scaleY = GetScreenHeight() * 0.6f / texture.height;
 	float scale = std::min(scaleX, scaleY);
@@ -44,7 +42,6 @@ void Board::Init()
 	indexDirectionY = -1;
 	rowStart = ROW_MAX - 1;
 	colStart = COL_MAX - 1;
-	directionIndicator = { GetScreenWidth() / 2.0f, GetScreenHeight() - 20.0f };
 }
 
 /// Updates the chips in the game board
@@ -112,7 +109,7 @@ void Board::ClearBoard()
 	indexDirectionY = -1;
 	rowStart = ROW_MAX - 1;
 	colStart = COL_MAX - 1;
-	directionIndicator = { GetScreenWidth() / 2.0f, GetScreenHeight() - 20.0f };
+
 	currentDirection = Directions::Down;
 	directionIndex = 0;
 }
@@ -228,7 +225,6 @@ void Board::Rotate()
 		indexDirectionY = -1;
 		rowStart = COL_MAX - 1;
 		colStart = ROW_MAX - 1;
-		directionIndicator = { GetScreenWidth() - 20.0f, GetScreenHeight() / 2.0f };
 	}
 	if (downDirection.x == -1)
 	{
@@ -237,7 +233,6 @@ void Board::Rotate()
 		indexDirectionY = 1;
 		rowStart = 0;
 		colStart = 0;
-		directionIndicator = { 20.0f, GetScreenHeight() / 2.0f };
 	}
 	if (downDirection.y == 1)
 	{
@@ -246,7 +241,6 @@ void Board::Rotate()
 		indexDirectionY = -1;
 		rowStart = COL_MAX - 1;
 		colStart = ROW_MAX - 1;
-		directionIndicator = { GetScreenWidth() / 2.0f, GetScreenHeight() - 20.0f };
 	}
 	if (downDirection.y == -1)
 	{
@@ -255,7 +249,6 @@ void Board::Rotate()
 		indexDirectionY = 1;
 		rowStart = 0;
 		colStart = 0;
-		directionIndicator = { GetScreenWidth() / 2.0f, 20.0f };
 	}
 
 	FallChips();
@@ -334,11 +327,11 @@ bool Board::ColLimitCheck(int t_col)
 	return result;
 }
 
-/// Check this one -------------------------------
+/// Checks for a win horizontally, vertically and diagonally. If any are found it returns true.
 
-/// @param t_dropIndex I dunno
-/// @param t_droppedTeam I dunno
-/// @return I dunno
+/// @param t_dropIndex Where the chip that was just placed is positioned on the board
+/// @param t_droppedTeam The team of the chip that was just placed
+/// @return If a win was found in any variant of win type
 bool Board::CheckForWin(Vector2 t_dropIndex, Team t_droppedTeam)
 {
 	// Error Checking
@@ -362,11 +355,11 @@ bool Board::CheckForWin(Vector2 t_dropIndex, Team t_droppedTeam)
 	return false;
 }
 
-/// Check this one -------------------------------
+/// Checks for a win horizontally
 
-/// @param t_dropIndex I dunno
-/// @param t_droppedTeam I dunno
-/// @return I dunno
+/// @param t_dropIndex Where the chip that was just placed is positioned on the board
+/// @param t_droppedTeam The team of the chip that was just placed
+/// @return true if a win was found
 bool Board::CheckHorizontal(Vector2 t_dropIndex, Team t_droppedTeam)
 {
 	int rowToCheck = t_dropIndex.y;
@@ -389,11 +382,11 @@ bool Board::CheckHorizontal(Vector2 t_dropIndex, Team t_droppedTeam)
 	return false;
 }
 
-/// Check this one -------------------------------
+/// Checks for a win vertically
 
-/// @param t_dropIndex I dunno
-/// @param t_droppedTeam I dunno
-/// @return I dunno
+/// @param t_dropIndex Where the chip that was just placed is positioned on the board
+/// @param t_droppedTeam The team of the chip that was just placed
+/// @return true if a win was found
 bool Board::CheckVertical(Vector2 t_dropIndex, Team t_droppedTeam)
 {
 	int colToCheck = t_dropIndex.x;
@@ -416,12 +409,11 @@ bool Board::CheckVertical(Vector2 t_dropIndex, Team t_droppedTeam)
 	return false;
 }
 
+/// Checks for a win diagonally
 
-/// Check this one -------------------------------
-
-/// @param t_dropIndex I dunno
-/// @param t_droppedTeam I dunno
-/// @return I dunno
+/// @param t_dropIndex Where the chip that was just placed is positioned on the board
+/// @param t_droppedTeam The team of the chip that was just placed
+/// @return true if a win was found
 bool Board::CheckDiagonal(Vector2 t_dropIndex, Team t_droppedTeam)
 {
 	// Right and left directions

@@ -58,7 +58,7 @@ void Game::Update()
     }
 }
 
-/// CHECK THIS ONE -------------------
+/// Start a thread whenever the AI needs to figure out their move. If it's the players turn or the thread is already running don't start it
 void Game::UpdateAi()
 {
     if (teamToType[currentPlayer] == PlayerType::Player)
@@ -96,7 +96,7 @@ void Game::UpdateAi()
     }
 }
 
-/// CHECK THIS ONE -------------------
+/// Find the AI's move and say when it found its move
 void Game::AiTurn()
 {
     aiMove = GetAIMove(turn % 2 == 0);
@@ -475,7 +475,7 @@ void Game::UpdatePostGame()
     
 }
 
-/// CHECK THIS ONE -----------------------------
+/// Start a screen shake or increase the current shake duration
 void Game::ScreenShake(float t_shake, float t_duration)
 {
     shakeIntensity = t_shake;
@@ -483,7 +483,7 @@ void Game::ScreenShake(float t_shake, float t_duration)
     shaking = true;
 }
 
-/// CHECK THIS ONE -----------------------------
+/// Move the camera around randomly depending on intensity.
 void Game::UpdateShake()
 {
     if (shaking && shakeDuration > 0)
@@ -508,7 +508,7 @@ void Game::UpdateShake()
     camera.offset = { GetScreenWidth() / 2.0f + shakeOffset.x, GetScreenHeight() / 2.0f + shakeOffset.y };
 }
 
-/// CHECK THIS ONE ---------------------------
+/// Returns a random float
 float Game::GetRandFloat()
 {
     static std::random_device rd;

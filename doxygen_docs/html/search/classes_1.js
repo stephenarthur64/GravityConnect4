@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['chip_0',['Chip',['../classChip.html',1,'']]]
+  ['chip_0',['Chip',['../class_chip.html',1,'']]]
 ];

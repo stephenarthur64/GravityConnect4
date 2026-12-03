@@ -60,11 +60,11 @@ private:
 	bool CheckDiagonal(Vector2 t_dropIndex, Team t_droppedTeam);
 
 	// Count horizontals
-	/// CHECK THIS ONE -----------------------
+	/// The points gained for a single chip
 	static const int SINGLE_ROW_SCORE = 10;
-	/// CHECK THIS ONE -----------------------
+	/// The points gained for 2 in a row
 	static const int TWO_IN_A_ROW_SCORE = 50;
-	/// CHECK THIS ONE -----------------------
+	/// The points gained for 3 in a row
 	static const int THREE_IN_A_ROW_SCORE = 150;
 	int GetHorizontalScore(Team t_team);
 	int GetVerticalScore(Team t_team);
@@ -100,7 +100,7 @@ private:
 	/// The amount of chips that constitutes a win
 	static const int WIN_CONDITION = 4;
 
-	/// CHECK THIS ONE ------------
+	/// The board's size as a rectangle
 	Rectangle rect;
 
 	/// Whether the board is currently rotating
