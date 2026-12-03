@@ -4,6 +4,7 @@
 #include <string>
 #include <random>
 
+/// Initialises the camera, board, UI spacing and loads UI style
 void Game::Init()
 {
     camera.rotation = 0.0f;
@@ -23,6 +24,7 @@ void Game::Init()
     buttonStartRect.height = 30.0f;
 }
 
+/// Selects the draw function for each game state
 void Game::Draw()
 {
     switch (currentState)
@@ -39,6 +41,7 @@ void Game::Draw()
     }
 }
 
+/// Selects the update function for each game state
 void Game::Update()
 {
     switch (currentState)
@@ -55,6 +58,7 @@ void Game::Update()
     }
 }
 
+/// CHECK THIS ONE -------------------
 void Game::UpdateAi()
 {
     if (teamToType[currentPlayer] == PlayerType::Player)
@@ -92,6 +96,7 @@ void Game::UpdateAi()
     }
 }
 
+/// CHECK THIS ONE -------------------
 void Game::AiTurn()
 {
     aiMove = GetAIMove(turn % 2 == 0);
@@ -100,6 +105,7 @@ void Game::AiTurn()
     aiFinished = true;
 }
 
+/// Draws the pre game, also processes UI interactions for beginning the game
 void Game::DrawPreGame()
 {
     Rectangle buttonRect;
@@ -175,10 +181,12 @@ void Game::DrawPreGame()
 
 }
 
+/// Updates the pre game
 void Game::UpdatePreGame()
 {
 }
 
+/// Starts the game
 void Game::StartGame()
 {
     player1TypeChosen = static_cast<PlayerType>(player1TypeChosenInt);
@@ -196,6 +204,7 @@ void Game::StartGame()
     tree.BuildTree(board, currentPlayer, rotationOn);
 }
 
+/// Resets the game
 void Game::ResetGame()
 {
     tree.ResetTree();
@@ -209,6 +218,10 @@ void Game::ResetGame()
     canRotate = true;
 }
 
+/// Gets the next move for the AI player, either MiniMax or Monte-Carlo
+
+/// @param t_player1 If the AI player is player 1
+/// @return The move chosen by the AI
 int Game::GetAIMove(bool t_player1)
 {
     int move = 1;
@@ -231,6 +244,7 @@ int Game::GetAIMove(bool t_player1)
     return move;
 }
 
+/// Draws the main game
 void Game::DrawGame()
 {
     std::string turnText;
@@ -313,6 +327,7 @@ void Game::DrawGame()
     EndMode2D();
 }
 
+/// Updates the main gameplay loop
 void Game::UpdateGame()
 {
     UpdateShake();
@@ -360,6 +375,7 @@ void Game::UpdateGame()
         currentState = GameStates::PostGame;
 }
 
+/// Begins rotating the camera
 void Game::StartCameraRotation()
 {
     cameraStartRot = camera.rotation;
@@ -368,6 +384,9 @@ void Game::StartCameraRotation()
     canRotate = false;
 }
 
+/// Rotates the game camera
+
+/// @return If the rotation timer is finished
 bool Game::RotateCamera()
 {
     if (!camRotating)
@@ -389,6 +408,7 @@ bool Game::RotateCamera()
     return false;
 }
 
+/// Draws the post game
 void Game::DrawPostGame()
 {
     BeginMode2D(camera);
@@ -449,11 +469,13 @@ void Game::DrawPostGame()
     }
 }
 
+/// Updates the post game
 void Game::UpdatePostGame()
 {
     
 }
 
+/// CHECK THIS ONE -----------------------------
 void Game::ScreenShake(float t_shake, float t_duration)
 {
     shakeIntensity = t_shake;
@@ -461,6 +483,7 @@ void Game::ScreenShake(float t_shake, float t_duration)
     shaking = true;
 }
 
+/// CHECK THIS ONE -----------------------------
 void Game::UpdateShake()
 {
     if (shaking && shakeDuration > 0)
@@ -485,6 +508,7 @@ void Game::UpdateShake()
     camera.offset = { GetScreenWidth() / 2.0f + shakeOffset.x, GetScreenHeight() / 2.0f + shakeOffset.y };
 }
 
+/// CHECK THIS ONE ---------------------------
 float Game::GetRandFloat()
 {
     static std::random_device rd;

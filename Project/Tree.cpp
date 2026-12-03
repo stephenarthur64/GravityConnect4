@@ -1,10 +1,16 @@
 #include "Tree.h"
 #include <algorithm>
 
+/// Constructor for the Tree, defaults depth to 0
 Tree::Tree() : depth(0)
 {
 }
 
+/// Builds the search tree
+
+/// @param t_start The initial game board
+/// @param t_current The team of the current player
+/// @param t_rotate Toggles if the board will process rotation or not
 void Tree::BuildTree(Board t_start, Team t_current, bool t_rotate)
 {
 	ResetTree();
@@ -21,11 +27,15 @@ void Tree::BuildTree(Board t_start, Team t_current, bool t_rotate)
 	currentNode = std::make_shared<Node>(startNode);
 }
 
+/// Resets the current search tree
 void Tree::ResetTree()
 {
 	startNode.ClearChildren();
 }
 
+/// Progresses the current root node of the search tree to reflect the current game state
+
+/// @param t_playerMove The move just made by the player
 void Tree::IncrementGameState(int t_playerMove)
 {
 	std::shared_ptr<Node> nextMove = currentNode->FindChildByMove(t_playerMove);
@@ -48,6 +58,11 @@ void Tree::IncrementGameState(int t_playerMove)
 	}
 }
 
+/// Begins the recursive search for the next MiniMax move
+
+/// @param t_depth The maximum depth of the search
+/// @param t_team The current team of the MiniMax player
+/// @returns The move chosen by MiniMax, between 1 - 7
 int Tree::GetMiniMaxMove(int t_depth, Team t_team)
 {
 	int currentDepth = t_depth;
@@ -81,6 +96,16 @@ int Tree::GetMiniMaxMove(int t_depth, Team t_team)
 	return bestMove;
 }
 
+
+/// Recursive function to run the MiniMax processs
+
+/// @param t_node Current node being expanded
+/// @param t_depth The search depth for this run of MiniMax
+/// @param t_max Decides whether current node is to be processed as a min or max, True for max and False for min
+/// @param t_alpha The alpha value from the parent node
+/// @param t_beta The beta value from the parent node
+/// @param t_team The current team being processed for a win
+/// @returns The heuristic for this node
 int Tree::MiniMax(std::shared_ptr<Node> t_node, int t_depth, bool t_max, int t_alpha, int t_beta, Team t_team)
 {
 	t_node->CalcHeuristic(t_team);
@@ -100,7 +125,7 @@ int Tree::MiniMax(std::shared_ptr<Node> t_node, int t_depth, bool t_max, int t_a
 		t_node->GenerateChildren();
 	}
 
-	const std::vector<std::shared_ptr<Node>>& children = t_node->GetChildren();
+	const std::vector<std::shared_ptr<Node>>&  t_children =node->GetChildren();
 
 	// No valid moves
 	if (children.empty())
@@ -143,24 +168,29 @@ int Tree::MiniMax(std::shared_ptr<Node> t_node, int t_depth, bool t_max, int t_a
 	}
 }
 
+/// Begins the recursive search through the search tree to find the next Monte-Carlo move
+
+/// @param t_cycles How many times the recursive process will run
+/// @param t_depth How deep the search will go
+/// @return Returns the move chosen by Monte-Carlo
 int Tree::GetMonteCarloMove(int t_cycles, int t_depth)
 {
 	int move = 0;
 
-	int currentDepth = 0;
+	int currentCycles = 0;
 
-	while (currentDepth < t_cycles)
+	while (currentCycles < t_cycles)
 	{
-		currentNode->CalculateAllUTC();
+		currentNode->CalculateAllUCT();
 		currentNode->SortChildrenByUCT();
 
 		currentNode->visit();
 		currentNode->GetFirstChild()->ProcessNodeMonteCarlo(t_depth);
 
-		currentDepth++;
+		currentCycles++;
 	}
 
-	currentNode->CalculateAllUTC();
+	currentNode->CalculateAllUCT();
 	currentNode->SortChildrenByUCT();
 	move = currentNode->GetFirstChild()->GetMove();
 	std::cout << "Move picked: " << move << "\n";

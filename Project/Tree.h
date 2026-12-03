@@ -2,6 +2,7 @@
 #include "Node.h"
 #include <memory>
 
+/// The search tree that processes the MiniMax and Monte-Carlo algorithms
 class Tree
 {
 public:
@@ -17,8 +18,11 @@ public:
 	int GetMonteCarloMove(int t_cycles, int t_depth);
 
 private:
+	/// The initial root node for the tree
 	Node startNode;
+	/// The current node at the head of the tree
 	std::shared_ptr<Node> currentNode;
+	/// The depth of the tree
 	int depth;
 };
 

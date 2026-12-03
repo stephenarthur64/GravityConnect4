@@ -3,10 +3,16 @@
 
 static float explorationConstant = 1.41f;
 
+/// The constructor for Node
 Node::Node()
 {
 }
 
+/// Assigns the board for this node
+
+/// @param t_board The current board
+/// @param t_team The team for this node
+/// @param t_turn The current overall game turn
 void Node::SetBoard(Board t_board, Team t_team, int t_turn)
 {
 	board = t_board;
@@ -19,6 +25,7 @@ void Node::SetBoard(Board t_board, Team t_team, int t_turn)
 	currentTurn = t_turn;
 }
 
+/// Generates a full 7 children for all 7 total moves
 void Node::GenerateChildren()
 {
 	for (int i = 0; i < 7; i++)
@@ -27,6 +34,10 @@ void Node::GenerateChildren()
 	}
 }
 
+/// Attempts to create a child node
+
+/// @param t_move The move that the new child will be using
+/// @return Whether the child was sucessfully created
 bool Node::AddChild(int t_move)
 {
 	Team nextTeam = Team::None;
@@ -64,6 +75,10 @@ bool Node::AddChild(int t_move)
 	return false;
 }
 
+
+/// Finds the first child in children that has used the given move
+
+/// @param t_move The move being searched for, between 1 - 7
 std::shared_ptr<Node> Node::FindChildByMove(int t_move)
 {
 	if (children.size() == 0)
@@ -82,12 +97,16 @@ std::shared_ptr<Node> Node::FindChildByMove(int t_move)
 	return nullptr;
 }
 
+/// Calculates the Heuristic of this node
+
+/// @param t_team The team whose win state will be processed
 void Node::CalcHeuristic(Team t_team)
 {
 	heuristic = board.Evaluate(t_team);
 }
 
-void Node::CalculateUTC()
+/// Calculates the UCT of this node
+void Node::CalculateUCT()
 {
 	float exploitation = 0.0f;
 	float exploration = 0.0f;
@@ -100,30 +119,35 @@ void Node::CalculateUTC()
 			exploration = sqrt((log((double)parent->visits) / visits));
 		}
 
-		UTC = exploitation + (explorationConstant * exploration);
+		UCT = exploitation + (explorationConstant * exploration);
 	}
 }
 
-void Node::CalculateAllUTC()
+/// Calculates the UCT of this node and all of its children
+void Node::CalculateAllUCT()
 {
-	CalculateUTC();
+	CalculateUCT();
 
 	for (std::shared_ptr<Node> n : children)
 	{
-		n->CalculateUTC();
+		n->CalculateUCT();
 	}
 }
 
+/// Sorts the children of this node by their UCT, from highest to lowest
 void Node::SortChildrenByUCT()
 {
 	if (children.size() == 0) { return; }
 	std::sort(children.begin(), children.end(),
 		[](std::shared_ptr<Node> const Node1, std::shared_ptr<Node> const Node2)
 		{
-			return Node1->UTC > Node2->UTC;
+			return Node1->UCT > Node2->UCT;
 		});
 }
 
+/// Processes the node for the Monte-Carlo algorithm
+
+/// @param t_depth The total depth the search can go
 void Node::ProcessNodeMonteCarlo(int t_depth)
 {
 	int simulationResult = SimulationMonteCarlo(rootTeam, t_depth - 1); // 0 for loss / draw, 1 for win
@@ -131,6 +155,11 @@ void Node::ProcessNodeMonteCarlo(int t_depth)
 	wins += simulationResult;
 }
 
+/// Recursively runs the simulations for Monte-Carlo
+
+/// @param t_originalTeam The original team of the node initially being process by Monte-Carlo, used to ensure the correct team is being checked for a win
+/// @param t_depth The current depth of the search
+/// @return Whether the terminal node was a win, loss or draw. A win = 1 while a loss/draw = 0
 int Node::SimulationMonteCarlo(Team t_originalTeam, int t_depth)
 {
 	int result = 0;
@@ -200,6 +229,8 @@ int Node::SimulationMonteCarlo(Team t_originalTeam, int t_depth)
 	return result;
 
 }
+
+/// Finds all possible moves for the current board state and assigns them to possibleMoves
 
 void Node::FindAllPossibleMoves()
 {

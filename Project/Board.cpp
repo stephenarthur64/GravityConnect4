@@ -1,10 +1,12 @@
 #include "Board.h"
 #include <map>
 
-Board::Board() : directionIndicator({0.0f, 0.0f}), rect({0.0f, 0.0f, 0.0f, 0.0f})
+/// Constructor for the game board
+Board::Board() : rect({0.0f, 0.0f, 0.0f, 0.0f})
 {
 }
 
+/// Initialises the game board's values
 void Board::Init()
 {
 	texture = LoadTexture("Resources/Board.png");
@@ -45,6 +47,7 @@ void Board::Init()
 	directionIndicator = { GetScreenWidth() / 2.0f, GetScreenHeight() - 20.0f };
 }
 
+/// Updates the chips in the game board
 void Board::Update()
 {
 	for (int col = 0; col < COL_MAX; col++)
@@ -56,6 +59,7 @@ void Board::Update()
 	}
 }
 
+/// Draws the game board
 void Board::Draw()
 {
 	DrawTexturePro(texture, {0.0f, 0.0f, (float)texture.width, (float)texture.height}, rect, { 0.0f, 0.0f }, 0.0f, WHITE);
@@ -69,6 +73,7 @@ void Board::Draw()
 	}
 }
 
+/// Draws the game board UI
 void Board::DrawUi()
 {
 	switch (currentDirection)
@@ -90,6 +95,7 @@ void Board::DrawUi()
 	}
 }
 
+/// Clears the game board, resets all values to default
 void Board::ClearBoard()
 {
 	downDirection = { 0.0f, 1.0f };
@@ -111,11 +117,21 @@ void Board::ClearBoard()
 	directionIndex = 0;
 }
 
+/// Checks if the given coordinates are a valid chip placement
+
+/// @param t_x The x coordinate being checked
+/// @param t_y The y coordinate being checked
+/// @return Whether the given coordinates are valid
 bool Board::ValidChipPlacement(int t_x, int t_y)
 {
 	return (t_y < ROW_MAX && t_y >= 0 && t_x < COL_MAX && t_x >= 0);
 }
 
+/// Attempts to place a chip in the game board
+
+/// @param t_slot The slot where the chip is being placed
+/// @param t_team The team of the chip being placed
+/// @return Whether the chip placement was successful
 bool Board::PlaceChip(int t_slot, Team t_team)
 {
 	bool placed = false;
@@ -188,6 +204,7 @@ bool Board::PlaceChip(int t_slot, Team t_team)
 	return placed;
 }
 
+/// Rotates the game board
 void Board::Rotate()
 {
 	if (!rotating)
@@ -259,7 +276,10 @@ void Board::Rotate()
 	}
 }
 
+/// Checks if the given value is a valid row position
 
+/// @param t_row The column value being checked
+/// @return Whether the given value is valid
 bool Board::RowLimitCheck(int t_row)
 {
 	bool result = false;
@@ -285,6 +305,10 @@ bool Board::RowLimitCheck(int t_row)
 	return result;
 }
 
+/// Checks if the given value is a valid column position
+
+/// @param t_col The column value being checked
+/// @return Whether the given value is valid
 bool Board::ColLimitCheck(int t_col)
 {
 	bool result = false;
@@ -310,6 +334,11 @@ bool Board::ColLimitCheck(int t_col)
 	return result;
 }
 
+/// Check this one -------------------------------
+
+/// @param t_dropIndex I dunno
+/// @param t_droppedTeam I dunno
+/// @return I dunno
 bool Board::CheckForWin(Vector2 t_dropIndex, Team t_droppedTeam)
 {
 	// Error Checking
@@ -333,6 +362,11 @@ bool Board::CheckForWin(Vector2 t_dropIndex, Team t_droppedTeam)
 	return false;
 }
 
+/// Check this one -------------------------------
+
+/// @param t_dropIndex I dunno
+/// @param t_droppedTeam I dunno
+/// @return I dunno
 bool Board::CheckHorizontal(Vector2 t_dropIndex, Team t_droppedTeam)
 {
 	int rowToCheck = t_dropIndex.y;
@@ -355,6 +389,11 @@ bool Board::CheckHorizontal(Vector2 t_dropIndex, Team t_droppedTeam)
 	return false;
 }
 
+/// Check this one -------------------------------
+
+/// @param t_dropIndex I dunno
+/// @param t_droppedTeam I dunno
+/// @return I dunno
 bool Board::CheckVertical(Vector2 t_dropIndex, Team t_droppedTeam)
 {
 	int colToCheck = t_dropIndex.x;
@@ -377,6 +416,12 @@ bool Board::CheckVertical(Vector2 t_dropIndex, Team t_droppedTeam)
 	return false;
 }
 
+
+/// Check this one -------------------------------
+
+/// @param t_dropIndex I dunno
+/// @param t_droppedTeam I dunno
+/// @return I dunno
 bool Board::CheckDiagonal(Vector2 t_dropIndex, Team t_droppedTeam)
 {
 	// Right and left directions
@@ -423,6 +468,10 @@ bool Board::CheckDiagonal(Vector2 t_dropIndex, Team t_droppedTeam)
 	return false;
 }
 
+/// Finds the score for horizontal wins on the game board
+
+/// @param t_team The team being scored
+/// @return The total score for this team
 int Board::GetHorizontalScore(Team t_team)
 {
 	int totalScore = 0;
@@ -459,6 +508,11 @@ int Board::GetHorizontalScore(Team t_team)
 	return totalScore;
 }
 
+
+/// Finds the score for vertical wins on the game board
+
+/// @param t_team The team being scored
+/// @return The total score for this team
 int Board::GetVerticalScore(Team t_team)
 {
 	int totalScore = 0;
@@ -495,6 +549,11 @@ int Board::GetVerticalScore(Team t_team)
 	return totalScore;
 }
 
+
+/// Finds the score for diagonal wins on the game board
+
+/// @param t_team The team being scored
+/// @return The total score for this team
 int Board::GetDiagonalScore(Team t_team)
 {
 	int totalScore = 0;
@@ -545,6 +604,10 @@ int Board::GetDiagonalScore(Team t_team)
 	return totalScore;
 }
 
+/// Converts amount of chips in a row to a score
+
+/// @param t_amountOfTeam The amount of chips in a row found for this team
+/// @return The resulting score
 int Board::GetScoreFromAmount(int t_amountOfTeam)
 {
 	switch (t_amountOfTeam)
@@ -568,6 +631,9 @@ int Board::GetScoreFromAmount(int t_amountOfTeam)
 	return 0;
 }
 
+/// Checks the entire board for a win state
+
+/// @return The team who won, returns None if there was no win state found
 Team Board::WholeBoardCheck()
 {
 	std::map<Team, int> winCount;
@@ -608,6 +674,10 @@ Team Board::WholeBoardCheck()
 	}
 }
 
+/// Evaluates the current game board for use in MiniMax
+
+/// @param t_team The team being evaluated
+/// @return The resulting score for this team
 int Board::Evaluate(Team t_team)
 {
 	Team winningTeam = WholeBoardCheck();
@@ -655,6 +725,7 @@ int Board::Evaluate(Team t_team)
 	return result;
 }
 
+/// Applies a falling force for the chips in the board based on the current direction of gravity
 void Board::FallChips()
 {
 	int tempX = 0;
