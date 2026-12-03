@@ -53,6 +53,8 @@ int Tree::GetMiniMaxMove(int t_depth, Team t_team)
 	int currentDepth = t_depth;
 	int bestMove = -1;
 	int bestScore = -9999999;
+	int alpha = -9999999;
+	int beta = 9999999;
 
 	if (!currentNode->HasChildren())
 	{
@@ -63,13 +65,15 @@ int Tree::GetMiniMaxMove(int t_depth, Team t_team)
 
 	for (const std::shared_ptr<Node>& child : currentNode->GetChildren())
 	{
-		int score = MiniMax(child, currentDepth - 1, false, t_team);
+		int score = MiniMax(child, currentDepth - 1, false, alpha, beta, t_team);
 
 		if (score > bestScore)
 		{
 			bestScore = score;
 			bestMove = child->GetMove();
 		}
+
+		alpha = std::max(alpha, bestScore);
 	}
 
 	std::cout << "Best Move is: " << bestMove << std::endl;
@@ -77,7 +81,7 @@ int Tree::GetMiniMaxMove(int t_depth, Team t_team)
 	return bestMove;
 }
 
-int Tree::MiniMax(std::shared_ptr<Node> t_node, int t_depth, bool t_max, Team t_team)
+int Tree::MiniMax(std::shared_ptr<Node> t_node, int t_depth, bool t_max, int t_alpha, int t_beta, Team t_team)
 {
 	t_node->CalcHeuristic(t_team);
 	int heuristic = t_node->GetHeuristic();
@@ -108,8 +112,14 @@ int Tree::MiniMax(std::shared_ptr<Node> t_node, int t_depth, bool t_max, Team t_
 
 		for (const std::shared_ptr<Node>& child : children)
 		{
-			int score = MiniMax(child, t_depth - 1, false, t_team);
+			int score = MiniMax(child, t_depth - 1, false, t_alpha, t_beta, t_team);
+
 			bestScore = std::max(bestScore, score);
+			t_alpha = std::max(t_alpha, bestScore);
+
+			// Cutoff
+			if (t_alpha >= t_beta)
+				break;
 		}
 
 		return bestScore;
@@ -120,8 +130,13 @@ int Tree::MiniMax(std::shared_ptr<Node> t_node, int t_depth, bool t_max, Team t_
 
 		for (const std::shared_ptr<Node>& child : children)
 		{
-			int score = MiniMax(child, t_depth - 1, true, t_team);
+			int score = MiniMax(child, t_depth - 1, true, t_alpha, t_beta, t_team);
+
 			worstScore = std::min(worstScore, score);
+			t_beta = std::min(t_beta, worstScore);
+
+			if (t_alpha >= t_beta)
+				break;
 		}
 
 		return worstScore;

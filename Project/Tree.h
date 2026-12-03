@@ -12,7 +12,7 @@ public:
 
 	// Minimax
 	int GetMiniMaxMove(int t_depth, Team t_team);
-	int MiniMax(std::shared_ptr<Node> t_node, int t_depth, bool t_max, Team t_team);
+	int MiniMax(std::shared_ptr<Node> t_node, int t_depth, bool t_max, int t_alpha, int t_beta, Team t_team);
 
 	int GetMonteCarloMove(int t_cycles, int t_depth);
 
